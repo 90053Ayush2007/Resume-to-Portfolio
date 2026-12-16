@@ -1,4 +1,5 @@
 import {
+  deriveInitials,
   sanitizeUrl,
   type PortfolioProfile,
   type SectionKey,
@@ -60,6 +61,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
 
   const presentSet = new Set<SectionKey>(profile.meta.presentSections);
   const totalSkillCount = profile.skills.reduce((sum, g) => sum + g.items.length, 0);
+  const initials = deriveInitials(profile.name);
 
   const safeLinks = profile.contact.links
     .map((link) => {
@@ -154,40 +156,48 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {/* Hero Section */}
         <section
           id="portfolio-hero"
-          className="border-b py-10 sm:py-16"
-          style={{ borderColor: 'var(--border)' }}
+          className="border-b py-7 sm:py-10"
+          style={{
+            borderColor: 'var(--border)',
+            backgroundImage:
+              'radial-gradient(ellipse 60% 60% at 68% 0%, color-mix(in oklab, var(--accent-soft) 45%, transparent), transparent 65%)',
+          }}
         >
-          {profile.headline && (
+          <div className="flex items-center gap-3">
             <span
-              className="inline-flex items-center rounded-full px-3 py-1 text-xs font-bold tracking-wide"
+              aria-hidden="true"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-sm font-extrabold tracking-wider"
               style={{
-                backgroundColor: 'var(--accent-soft)',
-                color: 'var(--accent-soft-ink)',
+                backgroundColor: 'var(--accent)',
+                color: 'var(--accent-ink)',
               }}
             >
-              {profile.headline}
+              {initials}
             </span>
-          )}
+            <span className="text-sm font-semibold" style={{ color: 'var(--muted)' }}>
+              Hello, I&rsquo;m
+            </span>
+          </div>
 
           <h1
             id="main-content"
             tabIndex={-1}
-            className="studio-heading m-0 mt-4 font-extrabold tracking-tight"
+            className="studio-heading m-0 mt-3 font-extrabold tracking-tight"
             style={{
               color: 'var(--ink)',
-              fontSize: 'clamp(2rem, 1.35rem + 2.8vw, 3.5rem)',
-              lineHeight: 1.12,
+              fontSize: 'clamp(2rem, 1.35rem + 2.8vw, 3.35rem)',
+              lineHeight: 1.1,
             }}
           >
-            Hello, I&rsquo;m {profile.name}.
+            {profile.name}.
           </h1>
 
           {profile.headline && (
             <p
-              className="m-0 mt-3 font-semibold"
+              className="m-0 mt-2 font-semibold"
               style={{
                 color: 'var(--accent)',
-                fontSize: 'clamp(1.1rem, 1rem + 0.6vw, 1.4rem)',
+                fontSize: 'clamp(1.1rem, 1rem + 0.55vw, 1.35rem)',
               }}
             >
               {profile.headline}
@@ -195,14 +205,14 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
           )}
 
           {profile.contact.location && (
-            <p className="m-0 mt-2.5 flex items-center gap-1.5 text-sm" style={{ color: 'var(--muted)' }}>
+            <p className="m-0 mt-2 flex items-center gap-1.5 text-sm" style={{ color: 'var(--muted)' }}>
               <MapPin size={15} aria-hidden="true" />
               <span>Based in {profile.contact.location}</span>
             </p>
           )}
 
           {(presentSet.has('contact') || safeLinks.length > 0) && (
-            <div className="mt-7 flex flex-wrap items-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center gap-2.5">
               {profile.contact.email ? (
                 <a
                   href={`mailto:${profile.contact.email}`}
@@ -254,7 +264,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('about') && profile.about && (
           <section
             id="portfolio-about"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -326,7 +336,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('skills') && (
           <section
             id="portfolio-skills"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -378,7 +388,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('experience') && (
           <section
             id="portfolio-experience"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -458,7 +468,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('projects') && (
           <section
             id="portfolio-projects"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -559,7 +569,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('education') && (
           <section
             id="portfolio-education"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -638,7 +648,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
         {presentSet.has('certifications') && (
           <section
             id="portfolio-certifications"
-            className="border-b py-10 sm:py-12"
+            className="border-b py-7 sm:py-8"
             style={{ borderColor: 'var(--border)' }}
           >
             <span
@@ -705,7 +715,7 @@ export function PortfolioRenderer({ profile }: PortfolioRendererProps) {
 
         {/* Contact Section */}
         {presentSet.has('contact') && (
-          <section id="portfolio-contact" className="py-10 sm:py-12">
+          <section id="portfolio-contact" className="py-7 sm:py-8">
             <div
               className="flex flex-wrap items-center justify-between gap-6 rounded-2xl border p-6 sm:p-8"
               style={{

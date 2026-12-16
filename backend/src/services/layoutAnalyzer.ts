@@ -48,6 +48,8 @@ export interface AnalyzedDocument {
 const DATE_OR_SHORT_META_REGEX =
   /^(\d{1,2}\/)?(20\d{2}|19\d{2}|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|present|current|ongoing)\b/i;
 
+const PAGE_FOOTER_NOISE_RE = /^(?:page\s+\d+(?:\s+of\s+\d+)?|\d+\s*(?:of|\/)\s*\d+)$/i;
+
 function groupRunsIntoLines(
   runs: PdfTextRun[],
   pageNumber: number,
@@ -135,7 +137,7 @@ function groupRunsIntoLines(
         column,
       };
     })
-    .filter((line) => line.text.length > 0);
+    .filter((line) => line.text.length > 0 && !PAGE_FOOTER_NOISE_RE.test(line.text));
 }
 
 interface ColumnDetection {

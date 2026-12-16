@@ -93,11 +93,11 @@ export function UploadStudio({
   };
 
   return (
-    <div className="fade-enter space-y-10">
-      <section className="grid items-center gap-8 lg:grid-cols-12">
-        <div className="space-y-5 lg:col-span-6">
+    <div className="fade-enter space-y-6">
+      <section className="grid items-center gap-6 lg:grid-cols-12">
+        <div className="space-y-4 lg:col-span-6">
           <div
-            className="inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-xs font-bold tracking-wide uppercase"
+            className="inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold tracking-wide uppercase"
             style={{
               backgroundColor: 'var(--accent-soft)',
               color: 'var(--accent-soft-ink)',
@@ -110,14 +110,14 @@ export function UploadStudio({
           <h1
             id="main-content"
             tabIndex={-1}
-            className="studio-heading m-0 text-3xl font-extrabold tracking-tight sm:text-5xl"
+            className="studio-heading m-0 text-3xl font-extrabold tracking-tight sm:text-4xl"
             style={{ color: 'var(--ink)', lineHeight: 1.12 }}
           >
             Turn any PDF resume into a polished portfolio website.
           </h1>
 
           <p
-            className="studio-prose m-0 max-w-[58ch] text-base sm:text-lg"
+            className="studio-prose m-0 max-w-[56ch] text-sm sm:text-base"
             style={{ color: 'var(--muted)' }}
           >
             Upload a text-based PDF resume and automatically get a responsive, accessible static
@@ -125,7 +125,7 @@ export function UploadStudio({
             one-click HTML export.
           </p>
 
-          <ul className="m-0 grid list-none gap-2.5 p-0 sm:grid-cols-2">
+          <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">
             {[
               { icon: Layers, text: 'Single & two-column PDF layout detection' },
               { icon: CheckCircle2, text: 'Omits absent sections — zero invented details' },
@@ -136,7 +136,7 @@ export function UploadStudio({
               return (
                 <li
                   key={item.text}
-                  className="flex items-start gap-2.5 rounded-xl border p-3 text-sm"
+                  className="flex items-start gap-2 rounded-xl border px-3 py-2.5 text-xs sm:text-sm"
                   style={{
                     backgroundColor: 'var(--surface)',
                     borderColor: 'var(--border)',
@@ -144,7 +144,7 @@ export function UploadStudio({
                   }}
                 >
                   <Icon
-                    size={18}
+                    size={16}
                     className="mt-0.5 shrink-0"
                     style={{ color: 'var(--accent)' }}
                     aria-hidden="true"
@@ -156,7 +156,7 @@ export function UploadStudio({
           </ul>
         </div>
 
-        <div className="space-y-4 lg:col-span-6">
+        <div className="space-y-3 lg:col-span-6">
           {visibleError && (
             <ErrorBanner
               message={visibleError}
@@ -172,26 +172,26 @@ export function UploadStudio({
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
             data-dragging={isDragging}
-            className="dropzone-card p-6 text-center sm:p-10"
+            className="dropzone-card p-6 text-center sm:p-8"
           >
             <div
-              className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl"
+              className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl"
               style={{
                 backgroundColor: 'var(--accent-soft)',
                 color: 'var(--accent-soft-ink)',
               }}
               aria-hidden="true"
             >
-              <FileUp size={30} />
+              <FileUp size={26} />
             </div>
 
             <h2
-              className="studio-heading m-0 mt-5 text-xl font-bold"
+              className="studio-heading m-0 mt-4 text-lg font-bold sm:text-xl"
               style={{ color: 'var(--ink)' }}
             >
               Upload your resume PDF
             </h2>
-            <p id={helpId} className="m-0 mt-2 text-sm" style={{ color: 'var(--muted)' }}>
+            <p id={helpId} className="m-0 mt-1.5 text-sm" style={{ color: 'var(--muted)' }}>
               Drag and drop your <code>.pdf</code> resume here, or browse from your device. Max 10 MB.
             </p>
 
@@ -204,28 +204,28 @@ export function UploadStudio({
               className="visually-hidden"
             />
 
-            <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <label
                 htmlFor={inputId}
-                className="touch-btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold transition-opacity hover:opacity-95"
+                className="touch-btn inline-flex cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-sm font-bold transition-opacity hover:opacity-95"
                 style={{
                   backgroundColor: 'var(--accent)',
                   color: 'var(--accent-ink)',
                 }}
               >
-                <FileUp size={18} aria-hidden="true" />
+                <FileUp size={17} aria-hidden="true" />
                 <span>Choose PDF Resume</span>
               </label>
             </div>
 
-            <p className="m-0 mt-4 text-xs" style={{ color: 'var(--muted)' }}>
+            <p className="m-0 mt-3 text-xs" style={{ color: 'var(--muted)' }}>
               Works with ATS single-column, multi-column sidebar, and hyperlink-annotated PDFs.
             </p>
           </div>
         </div>
       </section>
 
-      <section aria-labelledby="samples-heading" className="space-y-4">
+      <section aria-labelledby="samples-heading" className="space-y-3">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
             <h2

@@ -15,10 +15,12 @@ export async function processPdfResumeBuffer(
   buffer: Buffer,
   fileName: string
 ): Promise<GeneratedPortfolioPayload> {
+  const startedAt = performance.now();
   const pages = await extractPdfPages(buffer);
   const analyzed = analyzeDocumentLayout(pages);
   const deterministicProfile = parseResumeDocument(analyzed, fileName);
   const finalProfile = await refineWithOptionalLlm(deterministicProfile, analyzed);
+  finalProfile.meta.parseTimeMs = Math.max(1, Math.round(performance.now() - startedAt));
   const html = generateStaticPortfolioHtml(finalProfile);
   const stored = portfolioStore.save(finalProfile, html);
 

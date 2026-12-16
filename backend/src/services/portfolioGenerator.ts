@@ -1,4 +1,9 @@
-import { sanitizeUrl, type PortfolioProfile, type SectionKey } from '@resume-to-portfolio/shared';
+import {
+  deriveInitials,
+  sanitizeUrl,
+  type PortfolioProfile,
+  type SectionKey,
+} from '@resume-to-portfolio/shared';
 import { escapeHtml } from '../utils/htmlEscape.js';
 
 const SECTION_LABELS: Record<SectionKey, string> = {
@@ -294,6 +299,9 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
 
   const emailHref = profile.contact.email ? `mailto:${escapeHtml(profile.contact.email)}` : '#contact';
   const showPrimaryCta = Boolean(profile.contact.email || profile.meta.presentSections.includes('contact'));
+  const initials = deriveInitials(profile.name);
+  const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#1d4ed8"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-family="system-ui,sans-serif" font-weight="700" font-size="26">${escapeHtml(initials)}</text></svg>`;
+  const faviconHref = `data:image/svg+xml,${encodeURIComponent(svgIcon)}`;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -301,6 +309,7 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="light dark">
+  <link rel="icon" type="image/svg+xml" href="${faviconHref}">
   <script>
     try {
       const saved = localStorage.getItem('portfolio-color-scheme');
@@ -535,50 +544,70 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
     }
 
     .hero {
-      padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 5vw, 3.5rem);
+      padding-block: clamp(2.25rem, 5vw, 3.75rem) clamp(1.75rem, 4vw, 2.75rem);
       border-block-end: 1px solid var(--border);
+      background-image: radial-gradient(
+        ellipse 60% 60% at 68% 0%,
+        color-mix(in oklab, var(--accent-soft) 45%, transparent),
+        transparent 65%
+      );
     }
 
-    .hero-eyebrow {
+    .hero-top {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-block-end: 0.75rem;
+    }
+
+    .monogram {
       display: inline-flex;
       align-items: center;
-      gap: 0.5rem;
-      padding: 0.3rem 0.75rem;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent-soft-ink);
-      font-size: 0.875rem;
+      justify-content: center;
+      inline-size: 2.5rem;
+      block-size: 2.5rem;
+      border-radius: 0.75rem;
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 800;
+      font-size: 0.9375rem;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .hero-greeting {
+      font-size: 0.95rem;
       font-weight: 600;
-      margin-block-end: 1rem;
+      color: var(--muted);
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(2.1rem, 1.3rem + 3.2vw, 3.75rem);
-      line-height: 1.12;
+      font-size: clamp(2.1rem, 1.3rem + 3vw, 3.5rem);
+      line-height: 1.1;
       letter-spacing: -0.025em;
       text-wrap: balance;
     }
 
     .hero-headline {
-      margin: 0.85rem 0 0;
-      font-size: clamp(1.125rem, 1rem + 0.8vw, 1.5rem);
+      margin: 0.6rem 0 0;
+      font-size: clamp(1.125rem, 1rem + 0.7vw, 1.4rem);
       color: var(--accent);
       font-weight: 600;
     }
 
     .hero-meta {
-      margin: 0.75rem 0 0;
+      margin: 0.5rem 0 0;
       color: var(--muted);
-      font-size: 0.975rem;
+      font-size: 0.9375rem;
     }
 
     .hero-actions {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.75rem;
-      margin-block-start: 1.75rem;
+      gap: 0.65rem;
+      margin-block-start: 1.35rem;
     }
 
     .btn {
@@ -634,14 +663,14 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
     }
 
     .portfolio-section {
-      padding-block: clamp(2.25rem, 5vw, 3.75rem);
+      padding-block: clamp(1.75rem, 3.5vw, 2.75rem);
       border-block-end: 1px solid var(--border);
     }
 
     .portfolio-section:last-of-type { border-block-end: 0; }
 
     .section-heading {
-      margin-block-end: 1.5rem;
+      margin-block-end: 1.15rem;
     }
 
     .section-eyebrow {
@@ -859,6 +888,11 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
         border: 1px solid CanvasText;
       }
     }
+
+    @media print {
+      .site-header, #theme-toggle, #copy-email-btn { display: none; }
+      .card { break-inside: avoid; }
+    }
   </style>
 </head>
 <body>
@@ -881,8 +915,11 @@ export function generateStaticPortfolioHtml(profile: PortfolioProfile): string {
 
   <main class="container">
     <section class="hero">
-      ${profile.headline ? `<span class="hero-eyebrow">${escapeHtml(profile.headline)}</span>` : ''}
-      <h1 id="portfolio-main" tabindex="-1">Hello, I&rsquo;m ${escapeHtml(profile.name)}.</h1>
+      <div class="hero-top">
+        <span class="monogram" aria-hidden="true">${escapeHtml(initials)}</span>
+        <span class="hero-greeting">Hello, I&rsquo;m</span>
+      </div>
+      <h1 id="portfolio-main" tabindex="-1">${escapeHtml(profile.name)}.</h1>
       ${profile.headline ? `<p class="hero-headline">${escapeHtml(profile.headline)}</p>` : ''}
       ${profile.contact.location ? `<p class="hero-meta">Based in ${escapeHtml(profile.contact.location)}</p>` : ''}
       ${

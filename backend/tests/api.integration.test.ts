@@ -23,7 +23,11 @@ describe('API integration', () => {
     portfolioStore.clear();
   });
 
-  it('serves health check and sample resume metadata', async () => {
+  it('serves API index, health check, and sample resume metadata', async () => {
+    const apiIndex = await request(app).get('/api');
+    expect(apiIndex.status).toBe(200);
+    expect(apiIndex.body.endpoints).toContain('POST /api/portfolios/generate');
+
     const health = await request(app).get('/api/health');
     expect(health.status).toBe(200);
     expect(health.body.status).toBe('ok');
@@ -44,6 +48,9 @@ describe('API integration', () => {
 
     expect(uploadRes.status).toBe(201);
     expect(uploadRes.body.profile.name).toBe('Alex Sharma');
+    expect(uploadRes.body.profile.meta.parseTimeMs).toBeGreaterThan(0);
+    expect(uploadRes.body.profile.meta.wordCount).toBeGreaterThan(50);
+    expect(uploadRes.body.profile.meta.linkCount).toBeGreaterThanOrEqual(3);
     expect(uploadRes.body.standaloneUrl).toMatch(/^\/p\/[a-f0-9]+$/);
 
     const standalone = await request(app).get(uploadRes.body.standaloneUrl);

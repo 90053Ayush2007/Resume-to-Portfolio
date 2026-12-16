@@ -35,6 +35,9 @@ describe('portfolioGenerator', () => {
         layoutType: 'single-column',
         presentSections: ['about', 'skills', 'projects', 'contact'],
         omittedSections: ['experience', 'education', 'certifications'],
+        parseTimeMs: 12,
+        wordCount: 45,
+        linkCount: 1,
         parsedAt: '2026-12-16T00:00:00.000Z',
       },
     };
@@ -47,6 +50,7 @@ describe('portfolioGenerator', () => {
     expect(html).not.toContain('javascript:void(0)');
     expect(html).toContain('&lt;script&gt;alert(1)&lt;/script&gt;');
     expect(html).toContain('https://github.com/taylor');
+    expect(html).toContain('data:image/svg+xml');
     // Omitted sections must not appear in nav or page sections
     expect(html).not.toContain('href="#experience"');
     expect(html).not.toContain('href="#education"');

@@ -1,6 +1,7 @@
 import type { PortfolioProfile } from '@resume-to-portfolio/shared';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
+import { PortfolioPreviewShell } from '../components/PortfolioPreviewShell';
 import { PortfolioRenderer } from '../components/PortfolioRenderer';
 import { UploadStudio } from '../components/UploadStudio';
 
@@ -42,6 +43,9 @@ const MINIMAL_PROFILE: PortfolioProfile = {
     layoutType: 'single-column',
     presentSections: ['skills', 'projects', 'education', 'contact'],
     omittedSections: ['about', 'experience', 'certifications'],
+    parseTimeMs: 14,
+    wordCount: 92,
+    linkCount: 1,
     parsedAt: '2026-12-16T00:00:00.000Z',
   },
 };
@@ -90,5 +94,25 @@ describe('UploadStudio & PortfolioRenderer', () => {
     for (const link of links) {
       expect(link.getAttribute('href') ?? '').not.toMatch(/^javascript:/i);
     }
+  });
+
+  it('displays extraction telemetry and HTML/JSON export links in PortfolioPreviewShell', () => {
+    render(
+      <PortfolioPreviewShell
+        data={{
+          id: 'abc123',
+          profile: MINIMAL_PROFILE,
+          standaloneUrl: '/p/abc123',
+          downloadUrl: '/api/portfolios/abc123/download',
+        }}
+      />
+    );
+
+    expect(screen.getByText(/Parsed in 14ms/i)).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Static Site/i })).toHaveAttribute('href', '/p/abc123');
+    expect(screen.getByRole('link', { name: /Download HTML/i })).toHaveAttribute(
+      'href',
+      '/api/portfolios/abc123/download'
+    );
   });
 });

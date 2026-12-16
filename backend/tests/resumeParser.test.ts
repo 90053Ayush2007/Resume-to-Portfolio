@@ -1,8 +1,36 @@
+import PDFDocument from 'pdfkit';
 import { describe, expect, it } from 'vitest';
 import { analyzeDocumentLayout } from '../src/services/layoutAnalyzer.js';
 import { extractPdfPages } from '../src/services/pdfExtractor.js';
 import { parseResumeDocument } from '../src/services/resumeParser.js';
 import { findSampleResume } from '../src/utils/sampleResumes.js';
+
+function createMultiPageCompanyFirstPdf(): Promise<Buffer> {
+  return new Promise((resolve, reject) => {
+    const doc = new PDFDocument({ size: 'A4', margin: 45 });
+    const chunks: Buffer[] = [];
+    doc.on('data', (c: Buffer) => chunks.push(c));
+    doc.on('end', () => resolve(Buffer.concat(chunks)));
+    doc.on('error', reject);
+
+    doc.font('Helvetica-Bold').fontSize(20).text('Meera Kulkarni');
+    doc.font('Helvetica').fontSize(11).text('Platform Engineer');
+    doc.text('meera@example.dev | leetcode.com/u/meera-k | github.com/meera-k');
+    doc.moveDown();
+    doc.font('Helvetica-Bold').fontSize(11).text('WORK EXPERIENCE');
+    doc.font('Helvetica-Bold').fontSize(10).text('NovaGrid Systems');
+    doc.font('Helvetica').fontSize(10).text('Backend Software Engineer | Jan 2023 - Present');
+    doc.text('- Designed event-driven billing workers in TypeScript and PostgreSQL.');
+    doc.fontSize(8).text('Page 1 of 2', 45, 780);
+
+    doc.addPage();
+    doc.font('Helvetica-Bold').fontSize(11).text('SKILLS');
+    doc.font('Helvetica').fontSize(10).text('TypeScript, Go, Kubernetes, PostgreSQL');
+    doc.fontSize(8).text('Page 2 of 2', 45, 780);
+
+    doc.end();
+  });
+}
 
 describe('resumeParser', () => {
   it('parses two-column synthetic resume with clickable annotation links and all sections', async () => {
@@ -68,5 +96,20 @@ describe('resumeParser', () => {
     expect(profile.projects.length).toBe(2);
     expect(profile.education.length).toBe(1);
     expect(profile.meta.omittedSections).toEqual(['about', 'experience', 'certifications']);
+  });
+
+  it('handles multi-page PDFs, strips page footers, parses company-first entries, and classifies LeetCode links', async () => {
+    const buffer = await createMultiPageCompanyFirstPdf();
+    const pages = await extractPdfPages(buffer);
+    const analyzed = analyzeDocumentLayout(pages);
+    const profile = parseResumeDocument(analyzed, 'meera-resume.pdf');
+
+    expect(profile.meta.pageCount).toBe(2);
+    expect(profile.contact.links.some((l) => l.label === 'LeetCode')).toBe(true);
+    expect(profile.experience).toHaveLength(1);
+    expect(profile.experience[0]?.company).toBe('NovaGrid Systems');
+    expect(profile.experience[0]?.role).toBe('Backend Software Engineer');
+    expect(profile.experience[0]?.highlights[0]).not.toContain('Page 1 of 2');
+    expect(profile.skills[0]?.items).toContain('Kubernetes');
   });
 });

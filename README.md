@@ -164,6 +164,7 @@ npm test
 
 | Method & Endpoint | Description |
 | --- | --- |
+| `GET /api` | Self-documenting JSON directory of all available REST endpoints. |
 | `GET /api/health` | Service status and active parser mode (`deterministic` or `hybrid-*`). |
 | `GET /api/samples` | Lists the 3 synthetic anonymised sample resumes (`alex-sharma`, `priya-nair`, `rohan-verma`). |
 | `GET /api/samples/:id/pdf` | Downloads a sample resume as a genuine `.pdf` document for drag-and-drop testing. |

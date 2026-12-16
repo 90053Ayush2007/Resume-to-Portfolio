@@ -96,6 +96,9 @@ export const PortfolioMetaSchema = z.object({
   layoutType: z.enum(['single-column', 'multi-column']),
   presentSections: z.array(SectionKeySchema),
   omittedSections: z.array(SectionKeySchema),
+  parseTimeMs: z.number().nonnegative().default(0),
+  wordCount: z.number().int().nonnegative().default(0),
+  linkCount: z.number().int().nonnegative().default(0),
   parsedAt: z.string().min(1),
 });
 
@@ -215,4 +218,16 @@ export function deriveBrandHandle(fullName: string): string {
     .map((p) => p[0]!)
     .join('');
   return `${initials}.DEV`;
+}
+
+export function deriveInitials(fullName: string): string {
+  const parts = fullName
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.replace(/[^a-zA-Z0-9]/g, ''))
+    .filter(Boolean);
+
+  if (parts.length === 0) return 'PF';
+  if (parts.length === 1) return parts[0]!.slice(0, 2).toUpperCase();
+  return `${parts[0]![0]!}${parts[parts.length - 1]![0]!}`.toUpperCase();
 }

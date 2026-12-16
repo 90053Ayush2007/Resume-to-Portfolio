@@ -46,3 +46,13 @@ Evaluators can run the application immediately with zero API keys or external ac
 - **Upload Integrity**: Validates both `.pdf` MIME/extension and raw `%PDF-` file header bytes (`upload.ts`).
 - **URL Allowlisting**: `sanitizeUrl()` permits only `http:`, `https:`, `mailto:`, and `tel:`, stripping `javascript:` or `data:` payloads extracted from untrusted PDFs.
 - **Static HTML Escaping**: `escapeHtml()` encodes all dynamic text before embedding it into the compiled HTML document, served with `X-Content-Type-Options: nosniff` and a restrictive `Content-Security-Policy`.
+
+## 3. Quick Extension Guide (Interview Walkthrough)
+
+| Desired Change | Primary File(s) |
+| --- | --- |
+| Add a new resume section or heading synonym | `shared/src/portfolioSchema.ts` & `backend/src/services/resumeParser.ts` (`SECTION_PATTERNS`) |
+| Adjust portfolio color palette or typography | `frontend/src/styles/tokens.css` & `backend/src/services/portfolioGenerator.ts` |
+| Swap or extend LLM provider | `backend/src/services/llmRefiner.ts` |
+| Add a new synthetic demo resume | `backend/src/utils/sampleResumes.ts` (`SAMPLE_RESUMES`) |
+| Adjust file size or upload constraints | `backend/src/config/env.ts` & `backend/src/middleware/upload.ts` |

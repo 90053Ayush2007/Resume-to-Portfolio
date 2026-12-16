@@ -100,7 +100,7 @@ export function App() {
 
       <Header hasPortfolio={view.phase === 'portfolio'} onReset={handleReset} />
 
-      <main className="studio-shell flex-1 py-8 sm:py-10">
+      <main className="studio-shell flex-1 py-5 sm:py-7">
         {view.phase === 'upload' && (
           <UploadStudio
             samples={samples}

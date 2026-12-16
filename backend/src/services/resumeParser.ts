@@ -103,14 +103,18 @@ const SECTION_PATTERNS: Array<{ kind: RawSectionKind; patterns: RegExp[] }> = [
   },
 ];
 
-const BULLET_PREFIX_RE = /^[\u2022\u2023\u25E6\u2043\u2219\u25AA\u25B8\-\*\u2713\u2714>]\s+/;
+const BULLET_PREFIX_RE =
+  /^[\u2022\u2023\u25E6\u2043\u2219\u25AA\u25AB\u25B8\u25B9\u25CF\u25CB\u25A0\u25A1\u27A4\u2794\u00BB\uF0B7\uF0A7\-\*\u2713\u2714>]\s+/;
+const ROLE_TITLE_HINT_RE =
+  /\b(engineer|developer|intern|internship|analyst|scientist|architect|manager|designer|lead|consultant|researcher|fellow|associate|specialist|coordinator|administrator|contributor|programmer)\b/i;
 const DATE_RANGE_RE =
   /((?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{4}|(?:0?[1-9]|1[0-2])\/\d{4}|(?:19|20)\d{2})\s*(?:[-–—~]|to)\s*((?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+\d{4}|(?:0?[1-9]|1[0-2])\/\d{4}|(?:19|20)\d{2}|present|current|ongoing|now)/i;
 const SINGLE_DATE_RE =
   /\b(?:(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)\.?\s+(?:19|20)\d{2}|(?:19|20)\d{2})\b/i;
 
 const EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
-const URL_RE = /(?:https?:\/\/|www\.|github\.com\/|linkedin\.com\/)[^\s,;()<>]+/gi;
+const URL_RE =
+  /(?:https?:\/\/|www\.|(?:github|linkedin|leetcode|kaggle|medium|codepen|behance|dribbble)\.com\/|(?:hackerrank\.com|codeforces\.com)\/)[^\s,;()<>]+/gi;
 const PHONE_RE = /(?:\+?\d{1,3}[\s.-]?)?(?:\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}|\d{5}[\s.-]?\d{5})/g;
 const GRADE_RE =
   /(?:cgpa|gpa|grade|percentage|score)\s*[:\-]?\s*(\d+(?:\.\d+)?(?:\s*\/\s*\d+(?:\.\d+)?)?%?)|(\b\d\.\d{1,2}\s*\/\s*(?:4(?:\.0)?|10(?:\.0)?)\b)/i;
@@ -169,6 +173,12 @@ function classifyUrl(url: string, matchedText?: string): PortfolioLink['kind'] {
 function labelForLink(url: string, kind: PortfolioLink['kind'], matchedText?: string): string {
   if (kind === 'github') return 'GitHub';
   if (kind === 'linkedin') return 'LinkedIn';
+  const lower = url.toLowerCase();
+  if (lower.includes('leetcode.com')) return 'LeetCode';
+  if (lower.includes('kaggle.com')) return 'Kaggle';
+  if (lower.includes('medium.com')) return 'Medium';
+  if (lower.includes('hackerrank.com')) return 'HackerRank';
+  if (lower.includes('codeforces.com')) return 'Codeforces';
   if (matchedText && matchedText.length <= 28 && !/^https?:/i.test(matchedText)) {
     return matchedText;
   }
@@ -577,6 +587,27 @@ function parseExperienceSection(lines: ReconstructedLine[]): ExperienceItem[] {
     if (startsNewEntry) {
       const targetText = remainder || item.text;
       const parsed = splitRoleAndCompany(targetText);
+
+      // Handle Company-first line followed by Role + Date line (e.g. "CloudScale Labs\nSoftware Intern | May 2024 - Aug 2024")
+      if (
+        current &&
+        current.highlights.length === 0 &&
+        !current.duration &&
+        !current.company &&
+        Boolean(duration) &&
+        ROLE_TITLE_HINT_RE.test(parsed.role) &&
+        !ROLE_TITLE_HINT_RE.test(current.role)
+      ) {
+        current.company = current.role;
+        current.role = parsed.role || current.role;
+        if (parsed.company && !current.location) {
+          current.location = parsed.company;
+        }
+        current.duration = duration;
+        current.isInternship = /\bintern\b|\binternship\b/i.test(current.role);
+        continue;
+      }
+
       const isInternship = /\bintern\b|\binternship\b/i.test(
         `${parsed.role} ${parsed.company ?? ''}`
       );
@@ -600,9 +631,18 @@ function parseExperienceSection(lines: ReconstructedLine[]): ExperienceItem[] {
         if (nextMeta.remainder) {
           const metaParts = splitRoleAndCompany(nextMeta.remainder);
           if (!current.company) {
-            current.company = metaParts.role;
-            if (metaParts.company && !current.location) {
-              current.location = metaParts.company;
+            if (!ROLE_TITLE_HINT_RE.test(current.role) && ROLE_TITLE_HINT_RE.test(metaParts.role)) {
+              current.company = current.role;
+              current.role = metaParts.role;
+              current.isInternship = /\bintern\b|\binternship\b/i.test(current.role);
+              if (metaParts.company && !current.location) {
+                current.location = metaParts.company;
+              }
+            } else {
+              current.company = metaParts.role;
+              if (metaParts.company && !current.location) {
+                current.location = metaParts.company;
+              }
             }
           } else if (!current.location && metaParts.role.length <= 45) {
             current.location = metaParts.role;
@@ -925,6 +965,11 @@ export function parseResumeDocument(
   };
 
   const { presentSections, omittedSections } = computeSectionVisibility(baseProfile);
+  const wordCount = doc.rawText.trim() ? doc.rawText.trim().split(/\s+/).length : 0;
+  const linkCount =
+    contact.links.length +
+    projects.filter((p) => Boolean(p.url)).length +
+    certifications.filter((c) => Boolean(c.url)).length;
 
   return {
     ...baseProfile,
@@ -935,6 +980,9 @@ export function parseResumeDocument(
       layoutType: doc.layoutType,
       presentSections,
       omittedSections,
+      parseTimeMs: 0,
+      wordCount,
+      linkCount,
       parsedAt: new Date().toISOString(),
     },
   };
