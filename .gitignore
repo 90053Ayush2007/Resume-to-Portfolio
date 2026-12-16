@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Build outputs
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment & secrets (NEVER commit API keys or secrets)
+.env
+.env.local
+.env.*.local
+
+# Logs & OS files
+logs/
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# IDE / Temp
+.vscode/
+.idea/
+tmp/
+*.tmp
+test-results/
+playwright-report/
